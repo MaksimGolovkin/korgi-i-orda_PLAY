@@ -62,13 +62,36 @@
     </div>
   </div>
   <script>
-    document.getElementById('play').addEventListener('click', function () {
+    var playButton = document.getElementById('play');
+    var statusNote = document.querySelector('.note');
+    var wantsToPlay = false;
+    function enterGame() {
       document.getElementById('start').hidden = true;
       window.focus();
       var canvas = document.querySelector('#game canvas');
       if (canvas) { canvas.setAttribute('tabindex', '0'); canvas.focus(); }
+    }
+    playButton.addEventListener('click', function () {
+      if (document.documentElement.dataset.corgiLoadFailed === 'true') {
+        statusNote.textContent = 'Не удалось загрузить игру. Обновите страницу и попробуйте ещё раз.';
+        return;
+      }
+      if (document.documentElement.dataset.corgiReady === 'true') { enterGame(); return; }
+      wantsToPlay = true;
+      playButton.disabled = true;
+      playButton.textContent = 'Загрузка игры…';
+      statusNote.textContent = 'Подождите: загружаются рисунки и игровой мир.';
     });
+    window.addEventListener('corgi-load-progress', function (event) {
+      if (wantsToPlay) playButton.textContent = 'Загрузка ' + event.detail + '%';
+    });
+    window.addEventListener('corgi-load-error', function () {
+      playButton.disabled = false;
+      playButton.textContent = 'Повторить';
+      statusNote.textContent = 'Не удалось загрузить игру. Обновите страницу и попробуйте ещё раз.';
+    });
+    window.addEventListener('corgi-ready', function () { if (wantsToPlay) enterGame(); });
   </script>
-  <script type="module" src="./game.js?v=7baeee4e"></script>
+  <script type="module" src="./game.js?v=55a92885"></script>
 </body>
 </html>
