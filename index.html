@@ -6,65 +6,61 @@
   <title>Корги и Орда</title>
   <meta name="description" content="Вокруг лес, полный зомби, и один заколоченный дом. Продержись 20 дней вместе с корги Мираной.">
   <style>
-    :root {
-      --bg: #171e18; --ink: #241b16; --panel: #513c2c; --fg: #f5ead6; --muted: #d7c8ad;
-      --yellow: #d9aa62; --green: #687f4c; --iron: #a17d52;
-      --display: Georgia, "Times New Roman", serif;
-      --body: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
-      color-scheme: dark;
-    }
-    html, body { margin: 0; height: 100%; }
-    [hidden] { display: none !important; }
-    body { background: var(--bg); color: var(--fg); font-family: var(--body); overflow: hidden; }
-    #game { position: fixed; inset: 0; }
+    html,body { margin:0; height:100%; overflow:hidden; background:#142b29; color:#ffefd2; font-family:Nunito,"Segoe UI",sans-serif; }
+    #game { position:fixed; inset:0; }
+    #start:not([hidden]) { display:grid; }
     #start {
-      position: fixed; inset: 0; z-index: 5; display: grid; place-items: center;
-      padding: 16px; box-sizing: border-box;
-      background: radial-gradient(ellipse at center, rgba(36,50,35,0.45), rgba(13,18,15,0.95));
+      position:fixed; inset:0; z-index:5; justify-items:center; align-items:center; overflow:auto;
+      background:
+        radial-gradient(circle at 21% 38%,#ffe48a 1px,#ffca532b 3px,transparent 15px),
+        radial-gradient(circle at 73% 18%,#ffe48a 1px,#ffca531e 3px,transparent 12px),
+        radial-gradient(circle at 84% 61%,#ffe48a 1px,#ffca532b 3px,transparent 17px),
+        radial-gradient(circle at 31% 83%,#ffe48a 1px,#ffca531e 3px,transparent 15px),
+        radial-gradient(ellipse at 50% 45%,#36554a,#0a1c1c);
     }
     .card {
-      display: grid; gap: 14px; justify-items: center; text-align: center;
-      max-width: 34rem; padding: 32px 30px;
-      background: linear-gradient(155deg, #74543a 0%, var(--panel) 42%, #392b22 100%);
-      border: 3px solid var(--ink); border-radius: 18px;
-      box-shadow: 0 15px 32px rgba(0,0,0,0.52), inset 0 0 0 2px var(--iron), inset 0 9px 18px rgba(255,217,144,0.12);
+      margin:110px 16px 30px; text-align:center; width:min(440px,calc(100vw - 76px)); padding:32px 18px 22px;
+      position:relative; border-radius:36px 29px 35px 28px; border:2px solid #142723; outline:2px dashed #e2b269; outline-offset:-9px;
+      background:repeating-linear-gradient(3deg,#fff1bc0c 0 1px,transparent 1px 3px),
+        repeating-linear-gradient(88deg,#112a2d28 0 1px,transparent 1px 3px),linear-gradient(#2c5e59,#143e3c);
+      box-shadow:0 10px 24px #020e11a6,inset 0 2px 3px #fff3c568;
     }
-    h1 {
-      margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(2.2rem, 7vw, 3.6rem);
-      color: #f2cf87; text-shadow: 0 2px 0 var(--ink), 0 5px 12px rgba(0,0,0,0.4);
+    .card::before {
+      content:""; position:absolute; width:145px; height:145px; left:50%; top:-105px;
+      transform:translateX(-50%); background:url(./journal.png) 0 0/400% 400% no-repeat;
     }
-    p { margin: 0; color: var(--muted); line-height: 1.5; max-width: 30rem; }
-    .keys { font-size: 0.95rem; color: var(--fg); }
-    kbd { font-family: var(--body); font-weight: 700; padding: 2px 8px; color: var(--ink); background: var(--yellow); border: 1px solid #efc781; border-radius: 6px; }
+    h1 { font:normal clamp(2rem,7vw,3rem) Pangolin,"Trebuchet MS",sans-serif; color:#472619; margin:4px auto 18px;
+      width:94%; padding:8px 0; transform:rotate(-1deg); background:linear-gradient(#fff0cc,#f8d7a2);
+      clip-path:polygon(0 6%,5% 1%,13% 5%,22% 1%,26% 4%,40% 1%,53% 4%,74% 0,85% 4%,93% 2%,100% 5%,99% 67%,100% 82%,97% 98%,89% 95%,73% 100%,56% 96%,41% 99%,29% 96%,15% 100%,4% 96%,0 99%,1% 51%); }
+    p { margin:10px auto; max-width:370px; line-height:1.45; }
+    .note { font-size:14px; color:#e4d7b6; min-height:2.9em; margin-bottom:0; }
     button {
-      font-family: var(--display); font-weight: 700; font-size: 1.4rem; color: var(--fg);
-      background: linear-gradient(#80965b, var(--green)); border: 2px solid var(--ink); border-radius: 12px;
-      box-shadow: 0 5px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,0.22); padding: 12px 44px; cursor: pointer;
-      text-shadow: 0 1px 2px var(--ink);
+      font:normal 1.45rem Pangolin,"Trebuchet MS",sans-serif; color:#fff4d8; background:linear-gradient(#d76338,#ad3d25);
+      border:1px solid #742e1b; border-radius:32px; box-shadow:0 4px 8px #081e19ad;
+      outline:1.5px dashed #ffd082; outline-offset:-6px; padding:12px 30px; margin:7px; cursor:pointer; min-width:190px;
     }
-    button:hover { filter: brightness(1.08); }
-    button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
-    button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
-    .tag { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-    .note { font-size: 0.85rem; }
+    button:hover { filter:brightness(1.13) }
+    button:disabled { cursor:progress }
+    button:focus-visible { box-shadow:0 0 0 3px #ffe393 }
   </style>
 </head>
 <body>
   <div id="game"></div>
   <div id="start">
-    <div class="card">
-      <span class="tag">20 дней до вертолёта</span>
+    <main class="card">
       <h1>Корги и Орда</h1>
-      <p>Вокруг лес, полный зомби, и один заколоченный дом. Днём добывай, крафти и строй, ночью прячься или дерись с ордой. Каждую 5-ю ночь приходит босс с подарком для корги Мираны. Продержись 20 дней, и прилетит волшебник.</p>
-      <p class="keys"><kbd>WASD</kbd> ходить · <kbd>E</kbd> действие · <kbd>Shift + E</kbd> быстрая добыча · <kbd>H</kbd> путь домой · <kbd>F</kbd> поесть · <kbd>M</kbd> звук</p>
-      <p class="note">Пока играть можно только на компьютере с клавиатурой. Прогресс сохраняется в браузере.</p>
+      <p>До прилёта вертолёта 20 дней. Собирай припасы, укрепляй дом и помоги Миране пережить нашествие орды.</p>
       <button id="play" type="button">Играть</button>
-    </div>
+      <p class="note" role="status">Для игры нужна клавиатура.<br>Прогресс сохраняется в браузере.</p>
+    </main>
   </div>
   <script>
     var playButton = document.getElementById('play');
     var statusNote = document.querySelector('.note');
     var wantsToPlay = false;
+    window.addEventListener('keydown', function (event) {
+      if (!document.getElementById('start').hidden) event.stopImmediatePropagation();
+    }, true);
     function enterGame() {
       document.getElementById('start').hidden = true;
       window.focus();
@@ -73,14 +69,14 @@
     }
     playButton.addEventListener('click', function () {
       if (document.documentElement.dataset.corgiLoadFailed === 'true') {
-        statusNote.textContent = 'Не удалось загрузить игру. Обновите страницу и попробуйте ещё раз.';
+        window.location.reload();
         return;
       }
       if (document.documentElement.dataset.corgiReady === 'true') { enterGame(); return; }
       wantsToPlay = true;
       playButton.disabled = true;
       playButton.textContent = 'Загрузка игры…';
-      statusNote.textContent = 'Подождите: загружаются рисунки и игровой мир.';
+      statusNote.textContent = 'Мирана собирает рюкзак…';
     });
     window.addEventListener('corgi-load-progress', function (event) {
       if (wantsToPlay) playButton.textContent = 'Загрузка ' + event.detail + '%';
@@ -88,10 +84,10 @@
     window.addEventListener('corgi-load-error', function () {
       playButton.disabled = false;
       playButton.textContent = 'Повторить';
-      statusNote.textContent = 'Не удалось загрузить игру. Обновите страницу и попробуйте ещё раз.';
+      statusNote.textContent = 'Не удалось загрузить игру. Нажмите «Повторить».';
     });
     window.addEventListener('corgi-ready', function () { if (wantsToPlay) enterGame(); });
   </script>
-  <script type="module" src="./game.js?v=ca596f09"></script>
+  <script type="module" src="./game.js?v=99a236e8" onerror="document.documentElement.dataset.corgiLoadFailed='true'; window.dispatchEvent(new Event('corgi-load-error'))"></script>
 </body>
 </html>
