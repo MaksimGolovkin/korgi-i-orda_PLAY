@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <title>Корги и Орда</title>
-  <meta name="description" content="Вокруг лес, полный зомби, и один заколоченный дом. Продержись 20 дней вместе с корги Мираной.">
+  <meta name="description" content="Переживи 20 ночей с корги Мираной и реши, улететь на вертолёте или остаться в своём доме.">
   <style>
     html,body { margin:0; height:100%; overflow:hidden; background:#142b29; color:#ffefd2; font-family:Nunito,"Segoe UI",sans-serif; }
     #game { position:fixed; inset:0; }
@@ -49,7 +49,7 @@
   <div id="start">
     <main class="card">
       <h1>Корги и Орда</h1>
-      <p>До прилёта вертолёта 20 дней. Собирай припасы, укрепляй дом и помоги Миране пережить нашествие орды.</p>
+      <p>Вместе с Мираной переживи 20 ночей. Когда прилетит вертолёт, реши, улететь или остаться и обживать свой дом.</p>
       <button id="play" type="button">Играть</button>
       <p class="note" role="status">Для игры нужна клавиатура.<br>Прогресс сохраняется в браузере.</p>
     </main>
@@ -88,6 +88,6 @@
     });
     window.addEventListener('corgi-ready', function () { if (wantsToPlay) enterGame(); });
   </script>
-  <script type="module" src="./game.js?v=355f8f3f" onerror="document.documentElement.dataset.corgiLoadFailed='true'; window.dispatchEvent(new Event('corgi-load-error'))"></script>
+  <script type="module" src="./game.js?v=65073396" onerror="document.documentElement.dataset.corgiLoadFailed='true'; window.dispatchEvent(new Event('corgi-load-error'))"></script>
 </body>
 </html>
