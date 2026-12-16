@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Корги и Орда</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0d0a; overflow: hidden; }
+    #game { touch-action: none; width: 100vw; height: 100vh; }
+    #launch-error:not([hidden]) { display: grid; place-content: center; }
+    #launch-error { position: fixed; inset: 0; z-index: 1; text-align: center; padding: 1.5rem;
+      background: #142b29; color: #ffefd2; font: 1.1rem/1.5 system-ui, sans-serif; }
+    #launch-error button { justify-self: center; padding: .65rem 1.15rem; border: 0; border-radius: .75rem;
+      background: #ffe193; color: #241a12; font: inherit; cursor: pointer; }
+  </style>
+  <script type="module" crossorigin src="./game.js"></script>
+</head>
+<body>
+  <div id="game"></div>
+  <div id="launch-error" hidden>
+    <p role="alert">Не удалось загрузить игру. Проверьте соединение и попробуйте ещё раз.</p>
+    <button id="retry" type="button">Повторить</button>
+  </div>
+  <script>
+    function showLaunchError() {
+      document.documentElement.dataset.corgiLoadFailed = 'true';
+      document.getElementById('launch-error').hidden = false;
+    }
+    window.addEventListener('corgi-load-error', showLaunchError);
+    window.addEventListener('error', function (event) {
+      if (event.target instanceof HTMLScriptElement && event.target.type === 'module') showLaunchError();
+    }, true);
+    document.getElementById('retry').addEventListener('click', function () { window.location.reload(); });
+  </script>
+</body>
+</html>
