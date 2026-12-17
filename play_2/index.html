@@ -9,30 +9,73 @@
   <style>
     html, body { margin: 0; height: 100%; background: #0b0d0a; overflow: hidden; }
     #game { touch-action: none; width: 100vw; height: 100vh; }
-    #launch-error:not([hidden]) { display: grid; place-content: center; }
-    #launch-error { position: fixed; inset: 0; z-index: 1; text-align: center; padding: 1.5rem;
-      background: #142b29; color: #ffefd2; font: 1.1rem/1.5 system-ui, sans-serif; }
-    #launch-error button { justify-self: center; padding: .65rem 1.15rem; border: 0; border-radius: .75rem;
+    #launch:not([hidden]) { display: grid; place-content: safe center; }
+    #launch { position: fixed; inset: 0; z-index: 20; text-align: center; padding: 1rem; overflow: auto;
+      background: #142b29; color: #ffefd2; font: 1rem/1.4 system-ui, sans-serif; }
+    #launch p { margin: .5rem 0; }
+    #launch button { min-height: 44px; margin: .2rem; padding: .35rem .8rem; border: 0; border-radius: .65rem;
       background: #ffe193; color: #241a12; font: inherit; cursor: pointer; }
   </style>
-  <script type="module" crossorigin src="./game.js?v=3019e46b"></script>
+  <script type="module" crossorigin src="./game.js?v=1f519dce"></script>
 </head>
 <body>
   <div id="game"></div>
-  <div id="launch-error" hidden>
-    <p role="alert">Не удалось загрузить игру. Проверьте соединение и попробуйте ещё раз.</p>
-    <button id="retry" type="button">Повторить</button>
+  <div id="launch">
+    <strong>Корги и Орда</strong>
+    <p id="launch-status" role="status">Загрузка игры…</p>
+    <div id="launch-error" hidden>
+      <button id="retry" type="button">Повторить</button>
+      <button id="compat" type="button">Открыть в режиме совместимости</button>
+    </div>
+    <noscript>Для запуска игры нужен JavaScript.</noscript>
   </div>
   <script>
-    function showLaunchError() {
-      document.documentElement.dataset.corgiLoadFailed = 'true';
-      document.getElementById('launch-error').hidden = false;
-    }
-    window.addEventListener('corgi-load-error', showLaunchError);
-    window.addEventListener('error', function (event) {
-      if (event.target instanceof HTMLScriptElement && event.target.type === 'module') showLaunchError();
-    }, true);
-    document.getElementById('retry').addEventListener('click', function () { window.location.reload(); });
+    (function () {
+      var panel = document.getElementById('launch');
+      var status = document.getElementById('launch-status');
+      var actions = document.getElementById('launch-error');
+      var compat = document.getElementById('compat');
+      var url = new URL(window.location.href);
+      compat.hidden = url.searchParams.get('renderer') === 'canvas';
+      var done = false;
+      var timer = setTimeout(stillLoading, 20000);
+
+      function stillLoading() {
+        if (done || document.documentElement.dataset.corgiLoadFailed) return;
+        status.textContent = 'Игра загружается дольше обычного.';
+        actions.hidden = false;
+      }
+      function failed() {
+        if (done) return;
+        clearTimeout(timer);
+        document.documentElement.dataset.corgiLoadFailed = 'true';
+        status.textContent = 'Не удалось запустить игру.';
+        actions.hidden = false;
+      }
+      window.addEventListener('corgi-load-progress', function (event) {
+        if (done || document.documentElement.dataset.corgiLoadFailed) return;
+        clearTimeout(timer);
+        timer = setTimeout(stillLoading, 20000);
+        status.textContent = 'Загрузка игры… ' + event.detail + '%';
+        actions.hidden = true;
+      });
+      window.addEventListener('corgi-ready', function () {
+        done = true;
+        clearTimeout(timer);
+        delete document.documentElement.dataset.corgiLoadFailed;
+        panel.hidden = true;
+      }, { once: true });
+      window.addEventListener('corgi-load-error', failed);
+      window.addEventListener('error', function (event) {
+        if (event.target === window || (event.target instanceof HTMLScriptElement && event.target.type === 'module')) failed();
+      }, true);
+      window.addEventListener('unhandledrejection', failed);
+      document.getElementById('retry').addEventListener('click', function () { window.location.reload(); });
+      compat.addEventListener('click', function () {
+        url.searchParams.set('renderer', 'canvas');
+        window.location.assign(url.href);
+      });
+    }());
   </script>
 </body>
 </html>
